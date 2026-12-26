@@ -1,0 +1,35 @@
+
+name: Build AERIX for Windows
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, master]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+
+      - name: Configure MSVC
+        uses: ilammy/msvc-dev-cmd@v1
+        with:
+          arch: x64
+
+      - name: Compile AERIX.exe
+        shell: cmd
+        run: |
+          cl /nologo /O2 /EHsc /std:c++17 /DUNICODE /D_UNICODE src\main.cpp /link /SUBSYSTEM:WINDOWS /OUT:AERIX.exe comctl32.lib user32.lib gdi32.lib
+
+      - name: Upload executable
+        uses: actions/upload-artifact@v4
+        with:
+          name: AERIX-Windows-x64
+          path: AERIX.exe
+          if-no-files-found: error
+          retention-days: 14
